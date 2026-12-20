@@ -18,7 +18,7 @@ The core objective for me is **hands-on learning**: deeply understanding new tec
 ### Backend
 
 - **Java 21+**
-- **Spring Boot 3.x / 4.x** (REST API)
+- **Spring Boot 4.x** (REST API)
 - **Spring Data JPA**
 - **H2 Database** (Development) / **PostgreSQL** (Production)
 - **Maven**
@@ -39,13 +39,31 @@ The core objective for me is **hands-on learning**: deeply understanding new tec
 
 ### Start the backend
 
-./mvnw spring-boot:run3
+```bash
+./mvnw spring-boot:run
+```
+
+The API is available at <http://localhost:8085/api/projects>.
+
+### Create a first project
+
+The frontend currently always uses the project with ID 1. The H2 database runs in memory and is empty after every backend start, so create a project in a second terminal first:
+
+```bash
+curl -X POST http://localhost:8085/api/projects \
+  -H "Content-Type: application/json" \
+  -d '{"title": "My first project", "description": "Created via cURL", "category": "Software"}'
+```
 
 ### Start the frontend (React + Vite)
 
+```bash
 cd frontend
-npm install (on first launch)
+npm install   # on first launch
 npm run dev
+```
+
+The app is available at <http://localhost:5173>.
 
 ---
 
@@ -59,24 +77,30 @@ com.tintil.tintiltracker
 ├── service      # Business logic & domain validations
 ├── repository   # Data access layer via Spring Data JPA
 └── model        # Database entities & domain models
+```
 
 ### Layered Model:
+
 1. **Controller Layer (`@RestController`):** Handles HTTP requests, manages status codes, and delegates to the service layer.
 2. **Service Layer (`@Service`):** Encapsulates pure business logic, independent of HTTP and database specifics.
 3. **Repository Layer (`@Repository`):** Abstracts database queries using JPA/Hibernate.
 4. **Model Layer (`@Entity`):** Defines the object-relational mapping (ORM) for the database tables.
+
 ---
 
 
-### 📑 Planned API Endpoints (Overview)
+### 📑 API Endpoints (Overview)
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/projects` | Retrieve all projects |
 | `POST` | `/api/projects` | Create a new project |
 | `GET` | `/api/projects/{id}` | Retrieve project details & associated tasks |
+| `GET` | `/api/projects/{id}/tasks` | Retrieve all tasks of a project |
 | `POST` | `/api/projects/{id}/tasks` | Add a new task to a project |
-| `PATCH` | `/api/tasks/{id}` | Update task status (`TODO`, `IN_PROGRESS`, `DONE`) |
+| `GET` | `/api/tasks/{id}` | Retrieve a single task |
+| `PATCH` | `/api/tasks/{id}/status?status=DONE` | Update task status (`TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`) |
+| `DELETE` | `/api/tasks/{id}` | Delete a task |
 
 ---
 
@@ -104,4 +128,3 @@ com.tintil.tintiltracker
 This project is licensed under the [MIT License](LICENSE)
 
 Translated with DeepL.com (free version)
-```

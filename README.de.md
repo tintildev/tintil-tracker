@@ -18,7 +18,7 @@ Das wichtigste für mich ist zu lernen, neue Technologien kennen zu lernen und n
 ### Backend
 
 - **Java 21+**
-- **Spring Boot 3.x** (REST API)
+- **Spring Boot 4.x** (REST API)
 - **Spring Data JPA**
 - **H2** (Entwicklung) / **PostgreSQL** (Produktion)
 - **Maven**
@@ -39,25 +39,43 @@ Das wichtigste für mich ist zu lernen, neue Technologien kennen zu lernen und n
 
 ### Backend starten
 
+```bash
 ./mvnw spring-boot:run
+```
+
+Die API ist unter <http://localhost:8085/api/projects> erreichbar.
+
+### Erstes Projekt anlegen
+
+Das Frontend arbeitet aktuell immer mit dem Projekt mit der ID 1. Die H2-Datenbank läuft im Arbeitsspeicher und ist nach jedem Backend-Start leer. Lege deshalb zuerst in einem zweiten Terminal ein Projekt an:
+
+```bash
+curl -X POST http://localhost:8085/api/projects \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Mein erstes Projekt", "description": "Angelegt per cURL", "category": "Software"}'
+```
 
 ### Frontend starten (React + Vite)
 
+```bash
 cd frontend
-npm install (beim ersten Start)
+npm install   # beim ersten Start
 npm run dev
+```
+
+Die App ist unter <http://localhost:5173> erreichbar.
 
 ---
 
-## Architektur & Projektstrutkru
+## Architektur & Projektstruktur
 
-Ich entscheide in diesen Projekt für ein Backend mit **Schichten-Architektur (Layered Architecture)** zur strikten Trennung von Zuständigkeiten (_Separation of Concerns_). Weg von MVC Architektur hin zu einem modernen Standard.
+Ich entscheide mich in diesem Projekt für ein Backend mit **Schichten-Architektur (Layered Architecture)** zur strikten Trennung von Zuständigkeiten (_Separation of Concerns_). Weg von MVC Architektur hin zu einem modernen Standard.
 
 ```text
 com.tintil.tintiltracker
 ├── controller   # REST-Endpunkte & HTTP-Routing (JSON I/O)
 ├── service      # Geschäftslogik & Validierungen
-├── repository   # Datenbanzugriff via Spring Data JPA
+├── repository   # Datenbankzugriff via Spring Data JPA
 └── model        # Datenbank-Entities (Domain Model)
 ```
 
@@ -70,15 +88,18 @@ com.tintil.tintiltracker
 
 ---
 
-### 📑 Geplante API-Schnittstellen (Übersicht)
+### 📑 API-Schnittstellen (Übersicht)
 
-| Methode | Endpunkt                   | Beschreibung                                              |
-| :------ | :------------------------- | :-------------------------------------------------------- |
-| `GET`   | `/api/projects`            | Alle Projekte abrufen                                     |
-| `POST`  | `/api/projects`            | Neues Projekt anlegen                                     |
-| `GET`   | `/api/projects/{id}`       | Projektdetails & zugehörige Tasks abrufen                 |
-| `POST`  | `/api/projects/{id}/tasks` | Neue Aufgabe zu einem Projekt hinzufügen                  |
-| `PATCH` | `/api/tasks/{id}`          | Task-Status aktualisieren (`TODO`, `IN_PROGRESS`, `DONE`) |
+| Methode  | Endpunkt                             | Beschreibung                                                           |
+| :------- | :----------------------------------- | :--------------------------------------------------------------------- |
+| `GET`    | `/api/projects`                      | Alle Projekte abrufen                                                  |
+| `POST`   | `/api/projects`                      | Neues Projekt anlegen                                                  |
+| `GET`    | `/api/projects/{id}`                 | Projektdetails & zugehörige Tasks abrufen                              |
+| `GET`    | `/api/projects/{id}/tasks`           | Alle Aufgaben eines Projekts abrufen                                   |
+| `POST`   | `/api/projects/{id}/tasks`           | Neue Aufgabe zu einem Projekt hinzufügen                               |
+| `GET`    | `/api/tasks/{id}`                    | Einzelne Aufgabe abrufen                                               |
+| `PATCH`  | `/api/tasks/{id}/status?status=DONE` | Task-Status aktualisieren (`TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`) |
+| `DELETE` | `/api/tasks/{id}`                    | Aufgabe löschen                                                        |
 
 ---
 
